@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم کامل مدیریت مکتب خصوصی</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tahoma', 'Vazir', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 2.2em;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 35px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .balance-card h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .balance-card .amount {
+            font-size: 4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .summary-card.income {
+            border-bottom: 4px solid #4CAF50;
+        }
+
+        .summary-card.expense {
+            border-bottom: 4px solid #f44336;
+        }
+
+        .summary-card h3 {
+            color: #666;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        .summary-card .amount {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #f0f0f0;
+            color: #666;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background: #1e3c72;
+            color: white;
+            box-shadow: 0 5px 15px rgba(30,60,114,0.3);
+        }
+
+        .tab-btn:hover {
+            background: #2a5298;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        .btn {
+            background: #1e3c72;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #2a5298;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #4CAF50;
+        }
+
+        .btn-danger {
+            background: #f44336;
+        }
+
+        .btn-warning {
+            background: #ff9800;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1e3c72;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .status-paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .student-card {
+            background: linear-gradient(135deg, #fff9c4 0%, #fff176 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px solid #fbc02d;
+        }
+
+        .student-card h4 {
+            color: #f57f17;
+            margin-bottom: 15px;
+        }
+
+        .student-card p {
+            margin: 8px 0;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .search-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-box input, .search-box select {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .balance-card .amount {
+                font-size: 2.5em;
+            }
+            .tabs {
+                flex-direction: column;
+            }
+            .tab-btn {
+                width: 100%;
+            }
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏫 سیستم کامل مدیریت مکتب خصوصی</h1>
+            
+            <div class="balance-card">
+                <h2>موجودی کل صندوق</h2>
+                <div class="amount" id="totalBalance">0</div>
+                <div class="currency">افغانی</div>
+            </div>
+
+            <div class="summary-cards">
+                <div class="summary-card" onclick="showTab('students')">
+                    <h3>👥 تعداد شاگردان</h3>
+                    <div class="amount" id="totalStudents">0</div>
+                </div>
+                <div class="summary-card" onclick="showTab('teachers')">
+                    <h3>👨‍🏫 تعداد استادان</h3>
+                    <div class="amount" id="totalTeachers">0</div>
+                </div>
+                <div class="summary-card" onclick="showTab('subjects')">
+                    <h3>📚 تعداد مضامین</h3>
+                    <div class="amount" id="totalSubjects">0</div>
+                </div>
+                <div class="summary-card" onclick="showTab('classes')">
+                    <h3>🏫 تعداد صنف‌ها</h3>
+                    <div class="amount" id="totalClasses">0</div>
+                </div>
+                <div class="summary-card" onclick="showTab('transport')">
+                    <h3>🚌 ترانسپورت فعال</h3>
+                    <div class="amount" id="totalTransport">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('dashboard')">📊 داشبورد</button>
+            <button class="tab-btn" onclick="showTab('registration')">📝 راجستر شاگرد</button>
+            <button class="tab-btn" onclick="showTab('students')">👥 مدیریت شاگردان</button>
+            <button class="tab-btn" onclick="showTab('studentCards')">🪪 کارت‌های شاگردی</button>
+            <button class="tab-btn" onclick="showTab('teachers')">👨‍🏫 مدیریت استادان</button>
+            <button class="tab-btn" onclick="showTab('subjects')">📚 مدیریت مضامین</button>
+            <button class="tab-btn" onclick="showTab('classes')">🏫 مدیریت صنف‌ها</button>
+            <button class="tab-btn" onclick="showTab('transport')">🚌 مدیریت ترانسپورت</button>
+            <button class="tab-btn" onclick="showTab('income')">💰 عواید</button>
+            <button class="tab-btn" onclick="showTab('expenses')">💸 مصارف</button>
+            <button class="tab-btn" onclick="showTab('bills')">📋 بیل‌ها</button>
+        </div>
+
+        <!-- داشبورد -->
+        <div id="dashboard" class="tab-content active">
+            <h2>📊 داشبورد مدیریتی مکتب</h2>
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h3>شاگردان پسر</h3>
+                    <div class="amount" id="maleStudents">0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>شاگردان دختر</h3>
+                    <div class="amount" id="femaleStudents">0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>شاگردان با ترانسپورت</h3>
+                    <div class="amount" id="transportStudents">0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>درآمد امروز</h3>
+                    <div class="amount" id="todayIncome">0</div>
+                </div>
+            </div>
+            <div class="table-container">
+                <h3>آخرین شاگردان ثبت شده</h3>
+                <table>
+                    <thead><tr><th>نام</th><th>صنف</th><th>تاریخ ثبت</th><th>وضعیت</th></tr></thead>
+                    <tbody id="recentStudents"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- راجستر شاگرد -->
+        <div id="registration" class="tab-content">
+            <h2>📝 راجستر شاگرد جدید</h2>
+            <form id="registerForm" onsubmit="registerStudent(event)">
+                <div class="form-group"><label>نام کامل شاگرد *</label><input type="text" id="regName" required></div>
+                <div class="form-group"><label>نام پدر</label><input type="text" id="regFatherName"></div>
+                <div class="form-group"><label>تاریخ تولد</label><input type="date" id="regDob"></div>
+                <div class="form-group"><label>جنسیت</label><select id="regGender"><option value="پسر">پسر</option><option value="دختر">دختر</option></select></div>
+                <div class="form-group"><label>صنف *</label><select id="regClass" required></select></div>
+                <div class="form-group"><label>شماره تماس</label><input type="tel" id="regPhone"></div>
+                <div class="form-group"><label>آدرس</label><textarea id="regAddress"></textarea></div>
+                <div class="form-group"><label>فیس ماهانه (افغانی) *</label><input type="number" id="regFee" required></div>
+                <div class="form-group"><label>استفاده از ترانسپورت</label><select id="regTransport"><option value="no">خیر</option><option value="yes">بلی</option></select></div>
+                <div class="form-group" id="transportRouteDiv" style="display:none;"><label>مسیر ترانسپورت</label><select id="regTransportRoute"></select></div>
+                <button type="submit" class="btn btn-success">✅ ثبت شاگرد و ایجاد بیل</button>
+            </form>
+        </div>
+
+        <!-- مدیریت شاگردان -->
+        <div id="students" class="tab-content">
+            <h2>👥 مدیریت شاگردان</h2>
+            <div class="search-box"><input type="text" id="studentSearch" placeholder="جستجو..." onkeyup="filterStudents()"></div>
+            <div class="table-container"><table><thead><tr><th>نام</th><th>صنف</th><th>فیس ماهانه</th><th>ترانسپورت</th><th>تاریخ ثبت</th><th>عملیات</th></tr></thead><tbody id="studentsList"></tbody></table></div>
+        </div>
+
+        <!-- کارت شاگردی -->
+        <div id="studentCards" class="tab-content">
+            <h2>🪪 کارت‌های شاگردی</h2>
+            <div class="search-box"><input type="text" id="cardSearch" placeholder="جستجوی شاگرد..." onkeyup="filterCards()"></div>
+            <div id="cardsContainer" class="cards-container"></div>
+        </div>
+
+        <!-- مدیریت استادان -->
+        <div id="teachers" class="tab-content">
+            <h2>👨‍🏫 مدیریت استادان</h2>
+            <form id="teacherForm" onsubmit="addTeacher(event)">
+                <div class="form-group"><label>نام استاد</label><input type="text" id="teacherName" required></div>
+                <div class="form-group"><label>مضمون تدریسی</label><select id="teacherSubject" required></select></div>
+                <div class="form-group"><label>معاش ماهانه</label><input type="number" id="teacherSalary" required></div>
+                <div class="form-group"><label>شماره تماس</label><input type="tel" id="teacherPhone"></div>
+                <button type="submit" class="btn">ثبت استاد</button>
+            </form>
+            <div class="table-container"><table><thead><tr><th>نام</th><th>مضمون</th><th>معاش</th><th>عملیات</th></tr></thead><tbody id="teachersList"></tbody></table></div>
+        </div>
+
+        <!-- مدیریت مضامین -->
+        <div id="subjects" class="tab-content">
+            <h2>📚 مدیریت مضامین</h2>
+            <form id="subjectForm" onsubmit="addSubject(event)">
+                <div class="form-group"><label>نام مضمون</label><input type="text" id="subjectName" required></div>
+                <button type="submit" class="btn">ثبت مضمون</button>
+            </form>
+            <div class="table-container"><table><thead><tr><th>مضمون</th><th>عملیات</th></tr></thead><tbody id="subjectsList"></tbody></table></div>
+        </div>
+
+        <!-- مدیریت صنف‌ها -->
+        <div id="classes" class="tab-content">
+            <h2>🏫 مدیریت صنف‌ها</h2>
+            <form id="classForm" onsubmit="addClass(event)">
+                <div class="form-group"><label>نام صنف</label><input type="text" id="className" required placeholder="مثال: صنف دهم"></div>
+                <button type="submit" class="btn">ثبت صنف</button>
+            </form>
+            <div class="table-container"><table><thead><tr><th>صنف</th><th>تعداد شاگردان</th><th>عملیات</th></tr></thead><tbody id="classesList"></tbody></table></div>
+        </div>
+
+        <!-- ترانسپورت -->
+        <div id="transport" class="tab-content">
+            <h2>🚌 مدیریت ترانسپورت</h2>
+            <form id="transportForm" onsubmit="addTransportRoute(event)">
+                <div class="form-group"><label>نام مسیر</label><input type="text" id="routeName" required></div>
+                <div class="form-group"><label>قیمت ماهانه (افغانی)</label><input type="number" id="routePrice" required></div>
+                <button type="submit" class="btn">ثبت مسیر</button>
+            </form>
+            <div class="table-container"><table><thead><tr><th>مسیر</th><th>قیمت ماهانه</th><th>تعداد شاگردان</th><th>عملیات</th></tr></thead><tbody id="transportList"></tbody></table></div>
+            <h3>🚸 شاگردان استفاده کننده از ترانسپورت</h3>
+            <div class="table-container"><table><thead><tr><th>نام شاگرد</th><th>صنف</th><th>مسیر</th><th>قیمت ترانسپورت</th></tr></thead><tbody id="transportStudentsList"></tbody></table></div>
+        </div>
+
+        <!-- عواید -->
+        <div id="income" class="tab-content">
+            <h2>💰 عواید</h2>
+            <form id="incomeForm" onsubmit="addIncome(event)">
+                <div class="form-group"><label>عنوان</label><input type="text" id="incomeTitle" required></div>
+                <div class="form-group"><label>مقدار</label><input type="number" id="incomeAmount" required></div>
+                <div class="form-group"><label>تاریخ</label><input type="date" id="incomeDate" required></div>
+                <button type="submit" class="btn btn-success">ثبت عاید</button>
+            </form>
+            <div class="table-container"><table><thead><tr><th>تاریخ</th><th>عنوان</th><th>مقدار</th><th>عملیات</th></tr></thead><tbody id="incomeList"></tbody></table></div>
+        </div>
+
+        <!-- مصارف -->
+        <div id="expenses" class="tab-content">
+            <h2>💸 مصارف</h2>
+            <form id="expenseForm" onsubmit="addExpense(event)">
+                <div class="form-group"><label>عنوان</label><input type="text" id="expenseTitle" required></div>
+                <div class="form-group"><label>مقدار</label><input type="number" id="expenseAmount" required></div>
+                <div class="form-group"><label>تاریخ</label><input type="date" id="expenseDate" required></div>
+                <button type="submit" class="btn btn-danger">ثبت مصرف</button>
+            </form>
+            <div class="table-container"><table><thead><tr><th>تاریخ</th><th>عنوان</th><th>مقدار</th><th>عملیات</th></tr></thead><tbody id="expenseList"></tbody></table></div>
+        </div>
+
+        <!-- بیل‌ها -->
+        <div id="bills" class="tab-content">
+            <h2>📋 بیل‌ها و رسیدها</h2>
+            <div id="billsList" class="cards-container"></div>
+        </div>
+    </div>
+
+    <div id="billModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>بیل ثبت‌نام</h2><button class="close-btn" onclick="closeModal()">&times;</button></div>
+            <div id="billContent"></div>
+            <div class="bill-actions"><button class="btn" onclick="printBill()">🖨️ چاپ بیل</button><button class="btn btn-success" onclick="closeModal()">تایید</button></div>
+        </div>
+    </div>
+
+    <script>
+        // دیتابیس محلی
+        let students = JSON.parse(localStorage.getItem('students2')) || [];
+        let teachers = JSON.parse(localStorage.getItem('teachers2')) || [];
+        let subjects = JSON.parse(localStorage.getItem('subjects')) || ['ریاضی', 'علوم', 'فارسی', 'انگلیسی'];
+        let classes = JSON.parse(localStorage.getItem('classes')) || ['صنف اول', 'صنف دوم', 'صنف سوم', 'صنف چهارم', 'صنف پنجم', 'صنف ششم'];
+        let transportRoutes = JSON.parse(localStorage.getItem('transportRoutes')) || [];
+        let incomes = JSON.parse(localStorage.getItem('incomes2')) || [];
+        let expenses = JSON.parse(localStorage.getItem('expenses2')) || [];
+        let bills = JSON.parse(localStorage.getItem('bills2')) || [];
+
+        const persianMonths = ['حمل', 'ثور', 'جوزا', 'سرطان', 'اسد', 'سنبله', 'میزان', 'عقرب', 'قوس', 'جدی', 'دلو', 'حوت'];
+
+        function saveAll() {
+            localStorage.setItem('students2', JSON.stringify(students));
+            localStorage.setItem('teachers2', JSON.stringify(teachers));
+            localStorage.setItem('subjects', JSON.stringify(subjects));
+            localStorage.setItem('classes', JSON.stringify(classes));
+            localStorage.setItem('transportRoutes', JSON.stringify(transportRoutes));
+            localStorage.setItem('incomes2', JSON.stringify(incomes));
+            localStorage.setItem('expenses2', JSON.stringify(expenses));
+            localStorage.setItem('bills2', JSON.stringify(bills));
+        }
+
+        function updateSelectors() {
+            let classSelect = document.getElementById('regClass');
+            if(classSelect) { classSelect.innerHTML = classes.map(c => `<option value="${c}">${c}</option>`).join(''); }
+            let subjectSelect = document.getElementById('teacherSubject');
+            if(subjectSelect) { subjectSelect.innerHTML = subjects.map(s => `<option value="${s}">${s}</option>`).join(''); }
+            let routeSelect = document.getElementById('regTransportRoute');
+            if(routeSelect) { routeSelect.innerHTML = '<option value="">انتخاب کنید</option>' + transportRoutes.map(r => `<option value="${r.name}" data-price="${r.price}">${r.name} - ${r.price} افغانی</option>`).join(''); }
+        }
+
+        document.getElementById('regTransport')?.addEventListener('change', function(e) {
+            document.getElementById('transportRouteDiv').style.display = e.target.value === 'yes' ? 'block' : 'none';
+        });
+
+        function registerStudent(e) {
+            e.preventDefault();
+            let transport = document.getElementById('regTransport').value === 'yes';
+            let transportRoute = transport ? document.getElementById('regTransportRoute').value : null;
+            let transportPrice = 0;
+            if(transport && transportRoute) {
+                let route = transportRoutes.find(r => r.name === transportRoute);
+                transportPrice = route ? route.price : 0;
+            }
+            let student = {
+                id: Date.now(),
+                name: document.getElementById('regName').value,
+                fatherName: document.getElementById('regFatherName').value,
+                dob: document.getElementById('regDob').value,
+                gender: document.getElementById('regGender').value,
+                class: document.getElementById('regClass').value,
+                phone: document.getElementById('regPhone').value,
+                address: document.getElementById('regAddress').value,
+                fee: parseFloat(document.getElementById('regFee').value),
+                transport: transport,
+                transportRoute: transportRoute,
+                transportPrice: transportPrice,
+                registerDate: new Date().toISOString().split('T')[0],
+                status: 'active'
+            };
+            students.push(student);
+            
+            let totalAmount = student.fee + (transport ? transportPrice : 0);
+            let income = { id: Date.now()+1, title: `فیس ثبت‌نام - ${student.name}`, amount: totalAmount, date: student.registerDate, type: 'registration', studentId: student.id };
+            incomes.push(income);
+            
+            let bill = { id: Date.now()+2, billNumber: `BILL-${student.id}`, studentId: student.id, studentName: student.name, class: student.class, amount: totalAmount, date: student.registerDate, fee: student.fee, transportPrice: transportPrice, type: 'registration' };
+            bills.push(bill);
+            
+            document.getElementById('registerForm').reset();
+            saveAll();
+            updateAllDisplays();
+            showBill(bill);
+        }
+
+        function showBill(bill) {
+            document.getElementById('billContent').innerHTML = `
+                <div class="student-card">
+                    <h4>بیل ثبت‌نام مکتب</h4>
+                    <p><strong>شماره بیل:</strong> ${bill.billNumber}</p>
+                    <p><strong>نام شاگرد:</strong> ${bill.studentName}</p>
+                    <p><strong>صنف:</strong> ${bill.class}</p>
+                    <p><strong>تاریخ:</strong> ${bill.date}</p>
+                    <hr>
+                    <p><strong>فیس ماهانه:</strong> ${bill.fee.toLocaleString()} افغانی</p>
+                    ${bill.transportPrice > 0 ? `<p><strong>ترانسپورت:</strong> ${bill.transportPrice.toLocaleString()} افغانی</p>` : ''}
+                    <h3>مجموع: ${bill.amount.toLocaleString()} افغانی</h3>
+                    <p>وضعیت: <span class="status-badge status-paid">پرداخت شده</span></p>
+                </div>`;
+            document.getElementById('billModal').classList.add('active');
+        }
+
+        function displayStudents() {
+            let tbody = document.getElementById('studentsList');
+            if(!tbody) return;
+            tbody.innerHTML = students.map(s => `<tr><td>${s.name}</td><td>${s.class}</td><td>${s.fee.toLocaleString()} افغانی</td><td>${s.transport ? 'بلی' : 'خیر'}</td><td>${s.registerDate}</td><td><button class="action-btn delete-btn" onclick="deleteStudent(${s.id})">حذف</button><button class="action-btn edit-btn" onclick="showStudentCard(${s.id})">کارت</button></td></tr>`).join('');
+        }
+
+        function filterStudents() { displayStudents(); }
+
+        function deleteStudent(id) { if(confirm('حذف شود؟')) { students = students.filter(s => s.id !== id); saveAll(); updateAllDisplays(); } }
+
+        function showStudentCard(id) {
+            let s = students.find(st => st.id === id);
+            if(s) {
+                let content = `<div class="student-card"><h4>🪪 کارت شاگردی</h4><p><strong>نام:</strong> ${s.name}</p><p><strong>نام پدر:</strong> ${s.fatherName || '-'}</p><p><strong>صنف:</strong> ${s.class}</p><p><strong>جنسیت:</strong> ${s.gender}</p><p><strong>شماره تماس:</strong> ${s.phone || '-'}</p><p><strong>آدرس:</strong> ${s.address || '-'}</p><p><strong>تاریخ ثبت:</strong> ${s.registerDate}</p><p><strong>فیس ماهانه:</strong> ${s.fee.toLocaleString()} افغانی</p><p><strong>ترانسپورت:</strong> ${s.transport ? `بلی - مسیر: ${s.transportRoute} (${s.transportPrice} افغانی)` : 'خیر'}</p><button class="btn" onclick="printCard(${s.id})">🖨️ چاپ کارت</button></div>`;
+                document.getElementById('billContent').innerHTML = content;
+                document.getElementById('billModal').classList.add('active');
+            }
+        }
+
+        function printCard(id) { window.print(); }
+        function filterCards() { displayCards(); }
+        function displayCards() {
+            let container = document.getElementById('cardsContainer');
+            if(!container) return;
+            let search = document.getElementById('cardSearch')?.value.toLowerCase() || '';
+            container.innerHTML = students.filter(s => s.name.toLowerCase().includes(search)).map(s => `
+                <div class="student-card">
+                    <h4>🪪 کارت شاگردی</h4>
+                    <p><strong>نام:</strong> ${s.name}</p><p><strong>صنف:</strong> ${s.class}</p><p><strong>فیس:</strong> ${s.fee.toLocaleString()} افغانی</p>
+                    <p><strong>ترانسپورت:</strong> ${s.transport ? `بلی - ${s.transportRoute}` : 'خیر'}</p>
+                    <button class="btn" onclick="showStudentCard(${s.id})">🔍 مشاهده کامل</button>
+                </div>`).join('');
+        }
+
+        function addTeacher(e) {
+            e.preventDefault();
+            teachers.push({ id: Date.now(), name: document.getElementById('teacherName').value, subject: document.getElementById('teacherSubject').value, salary: parseFloat(document.getElementById('teacherSalary').value), phone: document.getElementById('teacherPhone').value });
+            document.getElementById('teacherForm').reset();
+            saveAll(); updateAllDisplays();
+        }
+        function displayTeachers() { let tbody = document.getElementById('teachersList'); if(tbody) tbody.innerHTML = teachers.map(t => `<tr><td>${t.name}</td><td>${t.subject}</td><td>${t.salary.toLocaleString()} افغانی</td><td><button class="action-btn delete-btn" onclick="deleteTeacher(${t.id})">حذف</button></td></tr>`).join(''); }
+        function deleteTeacher(id) { teachers = teachers.filter(t => t.id !== id); saveAll(); updateAllDisplays(); }
+
+        function addSubject(e) {
+            e.preventDefault();
+            let newSub = document.getElementById('subjectName').value.trim();
+            if(newSub && !subjects.includes(newSub)) subjects.push(newSub);
+            document.getElementById('subjectForm').reset();
+            saveAll(); updateAllDisplays();
+        }
+        function displaySubjects() { let tbody = document.getElementById('subjectsList'); if(tbody) tbody.innerHTML = subjects.map(s => `<tr><td>${s}</td><td><button class="action-btn delete-btn" onclick="deleteSubject('${s}')">حذف</button></td></tr>`).join(''); }
+        function deleteSubject(sub) { subjects = subjects.filter(s => s !== sub); saveAll(); updateAllDisplays(); }
+
+        function addClass(e) {
+            e.preventDefault();
+            let newClass = document.getElementById('className').value.trim();
+            if(newClass && !classes.includes(newClass)) classes.push(newClass);
+            document.getElementById('classForm').reset();
+            saveAll(); updateAllDisplays();
+        }
+        function displayClasses() { let tbody = document.getElementById('classesList'); if(tbody) tbody.innerHTML = classes.map(c => `<tr><td>${c}</td><td>${students.filter(s => s.class === c).length}</td><td><button class="action-btn delete-btn" onclick="deleteClass('${c}')">حذف</button></td></tr>`).join(''); }
+        function deleteClass(className) { classes = classes.filter(c => c !== className); saveAll(); updateAllDisplays(); }
+
+        function addTransportRoute(e) {
+            e.preventDefault();
+            transportRoutes.push({ id: Date.now(), name: document.getElementById('routeName').value, price: parseFloat(document.getElementById('routePrice').value) });
+            document.getElementById('transportForm').reset();
+            saveAll(); updateAllDisplays();
+        }
+        function displayTransport() {
+            let tbody = document.getElementById('transportList');
+            if(tbody) tbody.innerHTML = transportRoutes.map(r => `<tr><td>${r.name}</td><td>${r.price.toLocaleString()} افغانی</td><td>${students.filter(s => s.transportRoute === r.name).length}</td><td><button class="action-btn delete-btn" onclick="deleteRoute(${r.id})">حذف</button></td></tr>`).join('');
+            let studentsTbody = document.getElementById('transportStudentsList');
+            if(studentsTbody) studentsTbody.innerHTML = students.filter(s => s.transport).map(s => `<tr><td>${s.name}</td><td>${s.class}</td><td>${s.transportRoute || '-'}</td><td>${s.transportPrice.toLocaleString()} افغانی</td></tr>`).join('');
+        }
+        function deleteRoute(id) { transportRoutes = transportRoutes.filter(r => r.id !== id); saveAll(); updateAllDisplays(); }
+
+        function addIncome(e) { e.preventDefault(); incomes.push({ id: Date.now(), title: document.getElementById('incomeTitle').value, amount: parseFloat(document.getElementById('incomeAmount').value), date: document.getElementById('incomeDate').value }); document.getElementById('incomeForm').reset(); saveAll(); updateAllDisplays(); }
+        function displayIncomes() { let tbody = document.getElementById('incomeList'); if(tbody) tbody.innerHTML = incomes.map(i => `<td><td>${i.date}</td><td>${i.title}</td><td>${i.amount.toLocaleString()} افغانی</td><td><button class="action-btn delete-btn" onclick="deleteIncome(${i.id})">حذف</button></td></td>`).join(''); }
+        function deleteIncome(id) { incomes = incomes.filter(i => i.id !== id); saveAll(); updateAllDisplays(); }
+
+        function addExpense(e) { e.preventDefault(); expenses.push({ id: Date.now(), title: document.getElementById('expenseTitle').value, amount: parseFloat(document.getElementById('expenseAmount').value), date: document.getElementById('expenseDate').value }); document.getElementById('expenseForm').reset(); saveAll(); updateAllDisplays(); }
+        function displayExpenses() { let tbody = document.getElementById('expenseList'); if(tbody) tbody.innerHTML = expenses.map(e => `<td><td>${e.date}</td><td>${e.title}</td><td>${e.amount.toLocaleString()} افغانی</td><td><button class="action-btn delete-btn" onclick="deleteExpense(${e.id})">حذف</button></td></tr>`).join(''); }
+        function deleteExpense(id) { expenses = expenses.filter(e => e.id !== id); saveAll(); updateAllDisplays(); }
+
+        function displayBills() { let container = document.getElementById('billsList'); if(container) container.innerHTML = bills.map(b => `<div class="student-card"><h4>بیل ${b.billNumber}</h4><p>شاگرد: ${b.studentName}</p><p>صنف: ${b.class}</p><p>تاریخ: ${b.date}</p><p>مقدار: ${b.amount.toLocaleString()} افغانی</p><button class="btn" onclick="showBill(${JSON.stringify(b).replace(/"/g, '&quot;')})">مشاهده</button></div>`).join(''); }
+
+        function updateDashboard() {
+            document.getElementById('totalStudents').innerText = students.length;
+            document.getElementById('totalTeachers').innerText = teachers.length;
+            document.getElementById('totalSubjects').innerText = subjects.length;
+            document.getElementById('totalClasses').innerText = classes.length;
+            document.getElementById('totalTransport').innerText = students.filter(s => s.transport).length;
+            let male = students.filter(s => s.gender === 'پسر').length;
+            let female = students.filter(s => s.gender === 'دختر').length;
+            document.getElementById('maleStudents').innerText = male;
+            document.getElementById('femaleStudents').innerText = female;
+            document.getElementById('transportStudents').innerText = students.filter(s => s.transport).length;
+            let today = new Date().toISOString().split('T')[0];
+            document.getElementById('todayIncome').innerText = incomes.filter(i => i.date === today).reduce((s,i)=>s+i.amount,0).toLocaleString();
+            let recent = [...students].sort((a,b)=>b.id - a.id).slice(0,5);
+            document.getElementById('recentStudents').innerHTML = recent.map(s => `<tr><td>${s.name}</td><td>${s.class}</td><td>${s.registerDate}</td><td><span class="status-badge status-paid">فعال</span></td></tr>`).join('');
+            let totalIncome = incomes.reduce((s,i)=>s+i.amount,0);
+            let totalExpense = expenses.reduce((s,e)=>s+e.amount,0);
+            document.getElementById('totalBalance').innerText = (totalIncome - totalExpense).toLocaleString();
+        }
+
+        function updateAllDisplays() {
+            updateSelectors();
+            displayStudents();
+            displayTeachers();
+            displaySubjects();
+            displayClasses();
+            displayTransport();
+            displayIncomes();
+            displayExpenses();
+            displayBills();
+            displayCards();
+            updateDashboard();
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            updateAllDisplays();
+        }
+
+        function closeModal() { document.getElementById('billModal').classList.remove('active'); }
+        function printBill() { window.print(); }
+
+        document.addEventListener('DOMContentLoaded', () => { updateAllDisplays(); });
+    </script>
+</body>
+</html>
